@@ -1,0 +1,10 @@
+[main]
+width = 400
+height = 450
+padx = 10
+pady = 10
+bg = "#1e1e1e"
+
+[searchbox]
+bg = "#FFFFFF"
+fg = "#000000"
