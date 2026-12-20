@@ -1,10 +1,31 @@
 [main]
 width = 400
-height = 450
-padx = 10
-pady = 10
-bg = "#1e1e1e"
+height = 455
+padx = 30
+pady = 30
+bg = "#111318"
 
 [searchbox]
-bg = "#FFFFFF"
-fg = "#000000"
+bg = "#1e2025"
+fg = "#e2e2e9"
+fontname = "Jetbrains Mono Nerd Font"
+fontsize = 14
+relief = "flat" # flat raised sunken groove ridge solid
+borderwidth = 0
+insidepadx = 5
+insidepady = 5
+padx = 5
+pady = 5
+
+[listbox]
+bg = "#1e2025"
+fg = "#e2e2e9"
+fontname = "Jetbrains Mono Nerd Font"
+fontsize = 14
+relief = "flat" # flat raised sunken groove ridge solid
+borderwidth = 0
+selectbackground = "#aac7ff"
+selectforeground = "#1e2025"
+selectborderwidth = 0
+padx = 5
+pady = 5
