@@ -28,11 +28,11 @@ mainFrame.pack(padx=config["main"]["padx"],pady=config["main"]["pady"],fill="bot
 searchBox = tk.Label(
 	mainFrame, 
 	font=(config["searchbox"]["fontname"],config["searchbox"]["fontsize"]),
-	text="",
-	fg=config["searchbox"]["fg"],
+	text=config["searchbox"]["temporarytext"],
+	fg=config["searchbox"]["temporarytextcolor"],
 	bg=config["searchbox"]["bg"],
-	borderwidth=config["searchbox"]["borderwidth"],
-	relief=config["searchbox"]["relief"],
+	highlightthickness=config["searchbox"]["highlightthickness"],
+	highlightbackground=config["listbox"]["highlightbackground"],
 	padx=config["searchbox"]["insidepadx"],
 	pady=config["searchbox"]["insidepady"],
 	anchor="w"
@@ -45,11 +45,13 @@ listBox = tk.Listbox(
 	font=(config["searchbox"]["fontname"],config["searchbox"]["fontsize"]),
 	bg=config["listbox"]["bg"],
 	fg=config["listbox"]["fg"],
-	relief=config["listbox"]["relief"],
-	borderwidth=config["listbox"]["borderwidth"],
+	borderwidth=0,
+	highlightthickness=config["listbox"]["highlightthickness"],
+	highlightbackground=config["listbox"]["highlightbackground"],
 	selectbackground=config["listbox"]["selectbackground"],
 	selectforeground=config["listbox"]["selectforeground"],
 	selectborderwidth=config["listbox"]["selectborderwidth"],
+	activestyle="none",
 )
 listBox.pack(fill="both",expand=True,padx=config["listbox"]["padx"],pady=config["listbox"]["pady"])
 
@@ -109,11 +111,14 @@ def keyPress(event):
 					root.destroy()
 	elif event.keysym == "BackSpace":
 		search = search[:-1]
-		searchBox.config(text=search)
+		if search:
+			searchBox.config(text=search,fg=config["searchbox"]["fg"])
+		else:
+			searchBox.config(text=config["searchbox"]["temporarytext"],fg=config["searchbox"]["temporarytextcolor"])
 		refreshList(search)
 	elif event.char and len(event.char) == 1 and event.char.isprintable():
 		search += event.char
-		searchBox.config(text=search)
+		searchBox.config(text=search,fg=config["searchbox"]["fg"])
 		refreshList(search)
 
 root.bind("<KeyPress>", keyPress)
