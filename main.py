@@ -31,8 +31,8 @@ searchBox = tk.Label(
 	text=config["searchbox"]["temporarytext"],
 	fg=config["searchbox"]["temporarytextcolor"],
 	bg=config["searchbox"]["bg"],
-	highlightthickness=config["searchbox"]["highlightthickness"],
-	highlightbackground=config["listbox"]["highlightbackground"],
+	highlightthickness=config["searchbox"]["border"],
+	highlightbackground=config["searchbox"]["bordercolor"],
 	padx=config["searchbox"]["insidepadx"],
 	pady=config["searchbox"]["insidepady"],
 	anchor="w"
@@ -40,86 +40,126 @@ searchBox = tk.Label(
 searchBox.pack(padx=config["searchbox"]["padx"],pady=config["searchbox"]["pady"],fill="both")
 search = ""
 
-listBox = tk.Listbox(
+# Listbox
+listFrame = tk.Frame(
 	mainFrame,
-	font=(config["searchbox"]["fontname"],config["searchbox"]["fontsize"]),
-	bg=config["listbox"]["bg"],
-	fg=config["listbox"]["fg"],
-	borderwidth=0,
-	highlightthickness=config["listbox"]["highlightthickness"],
-	highlightbackground=config["listbox"]["highlightbackground"],
-	selectbackground=config["listbox"]["selectbackground"],
-	selectforeground=config["listbox"]["selectforeground"],
-	selectborderwidth=config["listbox"]["selectborderwidth"],
-	activestyle="none",
+	bg=config["main"]["bg"]
 )
-listBox.pack(fill="both",expand=True,padx=config["listbox"]["padx"],pady=config["listbox"]["pady"])
+listFrame.pack(padx=config["listbox"]["padx"],pady=config["listbox"]["pady"],fill="both",expand=True)
 
+repeat = config["listbox"]["verticalitem"]
+listItem = []
 for i, app in enumerate(apps):
-	listBox.insert(tk.END, apps[i]["Name"])
+	if repeat == 0: break
+	else: repeat -= 1
+	listItem.append(tk.Label(
+		listFrame,
+		font=(config["listbox"]["fontname"],config["listbox"]["fontsize"]),
+		text=apps[i]["Name"],
+		fg=config["listbox"]["fg"],
+		bg=config["listbox"]["bg"],
+		highlightthickness=config["listbox"]["border"],
+		highlightbackground=config["listbox"]["bordercolor"],
+		padx=config["listbox"]["innerpadx"],
+		pady=config["listbox"]["innerpady"],
+		anchor="w"
+	))
+	listItem[i].pack(padx=config["listbox"]["innerpadx"],pady=config["listbox"]["innerpady"], fill="both")
 
-listBox.selection_set(0)
 selected = 0
-listLen = len(apps)
 
 # func n stuff
+def select(selected):
+	for i, app in enumerate(listItem):
+		if i == selected:
+			listItem[i].config(
+				bg=config["listbox"]["selectbackground"],
+				fg=config["listbox"]["selectforeground"],
+				highlightthickness=config["listbox"]["selectborder"],
+				highlightbackground=config["listbox"]["selectbordercolor"],
+			)
+		else:
+			listItem[i].config(
+				bg=config["listbox"]["bg"],
+				fg=config["listbox"]["fg"],
+				highlightthickness=config["listbox"]["border"],
+				highlightbackground=config["listbox"]["bordercolor"],
+			)
 
-def scroll(i):
-	global selected, listLen
-	if listLen == 0:
-		selected = 0
-	if selected <= 0: selected = 0
-	if selected >= listLen-1: selected = listLen-1
-	listBox.selection_clear(0, tk.END)
-	listBox.selection_set(selected)
-	listBox.see(selected)
 
-def refreshList(search=""):
-	global listLen
-	listBox.delete(0, tk.END)
-	listLen = 0
+def refreshList(search="", selected=0):
+	offset = 0
+	if selected >= config["listbox"]["verticalitem"]:
+		offset = abs(config["listbox"]["verticalitem"] - 1 - selected)
+		print(offset)
+	listLength = 0
+	repeat = config["listbox"]["verticalitem"]
+	offs = offset
 	for i, app in enumerate(list(apps)):
 		if search.lower() in app["Name"].lower():
-			listBox.insert(tk.END, apps[i]["Name"])
-			listLen += 1
-	scroll(0)
+			if offs != 0:
+				offs -= 1
+				continue
+			listItem[config["listbox"]["verticalitem"]-repeat-1].config(text=apps[i]["Name"]) # forgive me
+			listLength += 1
+			if repeat == 0: break
+			else: repeat -= 1
+	if listLength <= config["listbox"]["verticalitem"]-1:
+		for i, app in enumerate(listItem):
+			if i >= listLength:
+				listItem[i].config(text="")
+	select(selected-offset)
+
 
 if ignore != None:
 	threading.Thread(
 		target=refresh,
-		args=(apps, ignore, lambda: root.after(0, refreshList(search)),),
+		args=(apps, ignore, lambda: root.after(0, refreshList(search,selected)),),
 		daemon=True
 	).start()
+
 
 def keyPress(event):
 	global search, selected
 	if event.keysym == "Escape":
 		root.destroy()
+		
 	elif event.keysym == "Up":
 		selected -= 1
-		scroll(selected)
+		if selected <= 0:
+			selected = 0
+		refreshList(search,selected)
+		
 	elif event.keysym == "Down":
 		selected += 1
-		scroll(selected)
+		if selected >= len(apps)-1:
+			selected = len(apps)-1
+		refreshList(search,selected)
+		
 	elif event.keysym == "Return":
-		selection = listBox.curselection()
+		selection = listItem[selected].cget("text")
 		if selection:
-			app = listBox.get(selection[0])
 			for i, item in enumerate(apps):
-				if app == item["Name"]:
+				if selection == item["Name"]:
 					runApp(apps[i])
 					root.destroy()
+					
 	elif event.keysym == "BackSpace":
 		search = search[:-1]
 		if search:
 			searchBox.config(text=search,fg=config["searchbox"]["fg"])
 		else:
 			searchBox.config(text=config["searchbox"]["temporarytext"],fg=config["searchbox"]["temporarytextcolor"])
-		refreshList(search)
+		selected = 0
+		offset = 0
+		refreshList(search,selected)
+		
 	elif event.char and len(event.char) == 1 and event.char.isprintable():
 		search += event.char
 		searchBox.config(text=search,fg=config["searchbox"]["fg"])
-		refreshList(search)
+		selected = 0
+		offset = 0
+		refreshList(search,selected)
 
 root.bind("<KeyPress>", keyPress)
 
