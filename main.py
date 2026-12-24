@@ -163,7 +163,8 @@ def keyPress(event):
 		select(selected)
 		
 	elif event.keysym == "Return":
-		selection = listItem[selected].cget("text")
+		listItem = refreshListContent(search)
+		selection = listItem[selected]
 		if selection:
 			for i, item in enumerate(apps):
 				if selection == item["Name"]:
